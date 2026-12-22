@@ -1,3 +1,15 @@
+plan|202612221855|1
+grain|karana|eastkarana.s3d|pgrass2.bmp|.85
+grain|karana|eastkarana.s3d|drymud1.bmp|.85
+grain|karana|eastkarana.s3d|hhdrock.bmp|.62
+grain|karana|eastkarana.s3d|justdirt.bmp|.55
+grain|frontiermtns|frontiermtns.s3d|overgrass01a.bmp|.75
+grain|frontiermtns|frontiermtns.s3d|frnmtrockd.bmp|.7
+grain|frontiermtns|frontiermtns.s3d|frnmtrockb.bmp|.7
+grain|frontiermtns|frontiermtns.s3d|rkmt01a.bmp|.7
+grain|trakanon|frontiermtns.s3d|frnmtrockd.bmp|.8
+grain|emeraldjungle|emeraldjungle.s3d|ejcliff1.bmp|.5
+grain|skyfire|skyfire.s3d|lava001.bmp|.8
 file|bazaar.s3d
 known|e588301f45b375ce812e7a12276a6de5
 file|bazaar_chr.s3d
@@ -670,3 +682,4 @@ file|warrens_chr.s3d
 known|f0ebfb6185bef5f8bebf16491687df29
 file|warrens_obj.s3d
 known|fbd748b47c8cd109fa7ecd82095194b8
+end|144

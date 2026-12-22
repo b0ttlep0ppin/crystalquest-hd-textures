@@ -21,6 +21,10 @@ HOW TO USE IT
 Expect about ten minutes on a fast graphics card, and longer on slower
 ones. You can stop and carry on later.
 
+WHEN NEW ZONES OPEN
+Run the program again. It gets the current zone list from crystalquesteq.net and
+does only the zones you don't have yet. You don't need to download it again.
+
 GOING BACK
 Press "Put my old textures back". Your original files are kept in the
 CrystalQuestHD folder inside your EverQuest folder, so don't delete it.

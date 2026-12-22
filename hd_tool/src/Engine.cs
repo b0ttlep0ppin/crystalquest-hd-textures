@@ -16,21 +16,6 @@ namespace CrystalQuestHD
 {
     class UserError : Exception { public UserError(string m) : base(m) { } }
 
-    class PlanFile
-    {
-        public string Name; public HashSet<string> Known = new HashSet<string>(); public Dictionary<string, string> Pics = new Dictionary<string, string>(); public List<string[]> Parts = new List<string[]>();
-        public Dictionary<string, string[]> Detail = new Dictionary<string, string[]>(); public HashSet<string> Even = new HashSet<string>();
-        public string Zone { get { return Regex.Replace(Name, @"(_2_obj|_obj2|_obj|_chr2|_chr|_2)?\.s3d$", ""); } }
-        public static List<PlanFile> Load()
-        {
-            var r = new List<PlanFile>(); using (var s = new StreamReader(typeof(PlanFile).Assembly.GetManifestResourceStream("plan.txt"))) for (string l; (l = s.ReadLine()) != null;)
-            {
-                var p = l.Split('|'); var f = r.LastOrDefault();
-                switch (p[0]) { case "file": r.Add(new PlanFile { Name = p[1] }); break; case "known": f.Known.Add(p[1]); break; case "pic": f.Pics[p[1]] = p[2]; break; case "wld": f.Parts.Add(p); break; case "detail": f.Detail[p[2]] = p; break; case "even": f.Even.Add(p[1]); break; }
-            }
-            return r;
-        }
-    }
     class Tex { public string Hash, File, Name, Kind; public int W, H, Scale; public bool Masked, Bad; public HashSet<int> Mats = new HashSet<int>(); }
     class Job { public PlanFile Plan; public string Path, Md5; public Dictionary<string, string> Use = new Dictionary<string, string>(); }      // Use: picture name -> hash
     class Survey { public List<Job> Ready = new List<Job>(); public List<string> Done = new List<string>(), Unknown = new List<string>(), Missing = new List<string>(); }
@@ -39,14 +24,10 @@ namespace CrystalQuestHD
     {
         public const string Version = "1";
         static readonly HashSet<int> CutOut = new HashSet<int> { 0x13, 0x553, 0x53 };
-        // which pictures the close-up grain is taken from, and how strong it is
-        static readonly Dictionary<string, string[][]> Sources = new Dictionary<string, string[][]> {
-            { "karana", new[] { new[] { "eastkarana.s3d", "pgrass2.bmp", ".85" }, new[] { "eastkarana.s3d", "drymud1.bmp", ".85" }, new[] { "eastkarana.s3d", "hhdrock.bmp", ".62" }, new[] { "eastkarana.s3d", "justdirt.bmp", ".55" } } },
-            { "frontiermtns", new[] { new[] { "frontiermtns.s3d", "overgrass01a.bmp", ".75" }, new[] { "frontiermtns.s3d", "frnmtrockd.bmp", ".7" }, new[] { "frontiermtns.s3d", "frnmtrockb.bmp", ".7" }, new[] { "frontiermtns.s3d", "rkmt01a.bmp", ".7" } } },
-            { "trakanon", new[] { new[] { "frontiermtns.s3d", "frnmtrockd.bmp", ".8" } } }, { "emeraldjungle", new[] { new[] { "emeraldjungle.s3d", "ejcliff1.bmp", ".5" } } }, { "skyfire", new[] { new[] { "skyfire.s3d", "lava001.bmp", ".8" } } } };
+        static Dictionary<string, List<string[]>> Sources { get { return ZoneList.Current().Grain; } }      // which pictures the close-up grain is taken from, and how strong it is
 
         public string Eq, Upscaler; public HashSet<string> OnlyZones; public string AiCache; public Action<string> Log = s => { }; public Action<double, string> Progress = (p, s) => { }; public CancellationToken Stop; public int Threads = Math.Max(2, Math.Min(Math.Min(12, Environment.ProcessorCount - 2), MemoryGb() / 2));
-        readonly List<PlanFile> plan = PlanFile.Load(); Dictionary<string, Tex> tex; readonly Dictionary<string, Img> sourcePics = new Dictionary<string, Img>(); readonly Dictionary<string, Grain> grains = new Dictionary<string, Grain>(); readonly Stopwatch clock = new Stopwatch(); double unitsAll, unitsDone; readonly List<double> offs = new List<double>();
+        static List<PlanFile> plan { get { return ZoneList.Current().Files; } } Dictionary<string, Tex> tex; readonly Dictionary<string, Img> sourcePics = new Dictionary<string, Img>(); readonly Dictionary<string, Grain> grains = new Dictionary<string, Grain>(); readonly Stopwatch clock = new Stopwatch(); double unitsAll, unitsDone; readonly List<double> offs = new List<double>();
         public Engine(string eq) { Eq = Path.GetFullPath(eq).TrimEnd('\\'); }
         string Home { get { return Path.Combine(Eq, "CrystalQuestHD"); } }
         string Originals { get { return Path.Combine(Home, "originals"); } }
@@ -94,7 +75,7 @@ namespace CrystalQuestHD
         // ---- the run
         public void Run(bool install)
         {
-            clock.Restart(); Progress(0, "Checking your zone files"); try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; } catch { } var s = Look();
+            clock.Restart(); Progress(0, "Checking your zone files"); try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; } catch { } var s = Look(); if (ZoneList.Note != "") Log(ZoneList.Note);
             if (s.Done.Count > 0) Log(Files(s.Done.Count, "is", "are") + " already HD."); if (s.Missing.Count > 0) Log(Files(s.Missing.Count, "isn't", "aren't") + " in this folder: " + string.Join(", ", s.Missing));
             if (s.Unknown.Count > 0) Log("Left alone, not the standard version (" + s.Unknown.Count + "): " + string.Join(", ", s.Unknown));
             if (s.Ready.Count == 0) { Log(s.Done.Count > 0 ? "Nothing left to do." : "None of the zone files can be upscaled."); return; }

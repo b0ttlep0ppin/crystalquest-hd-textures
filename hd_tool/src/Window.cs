@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Crystal Quest HD Textures")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 namespace CrystalQuestHD
 {
@@ -23,7 +23,7 @@ namespace CrystalQuestHD
         MainWindow()
         {
             Text = "Crystal Quest HD Textures"; Font = new Font("Segoe UI", 9.75f); AutoScaleMode = AutoScaleMode.None; float z; using (var g = CreateGraphics()) z = g.DpiX / 96; ClientSize = new Size((int)(620 * z), (int)(500 * z)); MinimumSize = new Size((int)(480 * z), (int)(420 * z)); StartPosition = FormStartPosition.CenterScreen; try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-            var about = new Label { AutoSize = true, Margin = new Padding(3, 0, 3, 10), Text = "This sharpens the zone textures in your own EverQuest folder, using AI on your graphics card. Nothing is uploaded, and your original files are kept so you can go back.\n\nExpect about ten minutes on a fast graphics card, and longer on slower ones. You can stop at any time and carry on later." };
+            var about = new Label { AutoSize = true, Margin = new Padding(3, 0, 3, 10), Text = "This sharpens the zone textures in your own EverQuest folder, using AI on your graphics card. Nothing is uploaded, and your original files are kept so you can go back.\n\nWhen new zones open on Crystal Quest, run this again. It does only the zones you don't have yet.\n\nExpect about ten minutes on a fast graphics card, and longer on slower ones. You can stop at any time and carry on later." };
             var row = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0) }; row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); row.Controls.Add(new Label { Text = "EverQuest folder:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0); row.Controls.Add(folder, 1, 0); row.Controls.Add(browse, 2, 0);
             var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 8) }; buttons.Controls.Add(start); buttons.Controls.Add(undo);
             var all = new TableLayoutPanel { ColumnCount = 1, Dock = DockStyle.Fill, Padding = new Padding(12) }; all.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); foreach (Control c in new Control[] { about, row, status, buttons, step, bar, log }) { all.RowStyles.Add(c == log ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize)); all.Controls.Add(c); }
@@ -38,7 +38,7 @@ namespace CrystalQuestHD
         {
             folder.Text = p; start.Enabled = undo.Enabled = false; int mine = ++looks; if (!Engine.IsEqFolder(p)) { status.Text = "There's no eqgame.exe in that folder. Choose your EverQuest folder."; engine = null; return; }
             status.Text = "Checking your zone files..."; engine = new Engine(p) { Upscaler = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "upscaler") }; var e = engine;
-            Task.Run(() => { try { var s = e.Look(); bool big = e.HasLargeMemory(), can = e.CanUndo(); string t = s.Ready.Count > 0 ? Engine.Files(s.Ready.Count, "is", "are") + " ready to upscale." : s.Done.Count > 0 ? "Your textures are already HD." : "None of the zone files here are the standard version, so there's nothing this can upscale."; if (s.Ready.Count > 0 && s.Done.Count > 0) t += " " + Engine.Files(s.Done.Count, "is", "are") + " already HD."; if (s.Ready.Count > 0 && s.Unknown.Count > 0) t += " " + s.Unknown.Count + " will be left alone (not the standard version)."; if (!big) t += "\nYour eqgame.exe needs the 4GB patch first. Without it, EverQuest can run out of memory and crash with HD textures. See \"Recommended Client Fixes\" on crystalquesteq.net."; BeginInvoke((Action)(() => { if (mine != looks) return; status.Text = t; start.Enabled = s.Ready.Count > 0 && big; undo.Enabled = can; })); } catch (Exception x) { BeginInvoke((Action)(() => { if (mine == looks) status.Text = "Couldn't read that folder: " + x.Message; })); } });
+            Task.Run(() => { try { var s = e.Look(); bool big = e.HasLargeMemory(), can = e.CanUndo(); string t = s.Ready.Count > 0 ? Engine.Files(s.Ready.Count, "is", "are") + " ready to upscale." : s.Done.Count > 0 ? "Your textures are already HD." : "None of the zone files here are the standard version, so there's nothing this can upscale."; if (s.Ready.Count > 0 && s.Done.Count > 0) t += " " + Engine.Files(s.Done.Count, "is", "are") + " already HD."; if (s.Ready.Count > 0 && s.Unknown.Count > 0) t += " " + s.Unknown.Count + " will be left alone (not the standard version)."; if (!big) t += "\nYour eqgame.exe needs the 4GB patch first. Without it, EverQuest can run out of memory and crash with HD textures. See \"Recommended Client Fixes\" on crystalquesteq.net."; if (ZoneList.Note != "") t += "\n" + ZoneList.Note; BeginInvoke((Action)(() => { if (mine != looks) return; status.Text = t; start.Enabled = s.Ready.Count > 0 && big; undo.Enabled = can; })); } catch (Exception x) { BeginInvoke((Action)(() => { if (mine == looks) status.Text = "Couldn't read that folder: " + x.Message; })); } });
         }
         void Begin(bool back)
         {
