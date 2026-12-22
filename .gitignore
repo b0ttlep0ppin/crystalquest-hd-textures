@@ -1,0 +1,25 @@
+# Only the source listed here is published. Everything else in this folder stays local:
+# EverQuest files and backups of them, pictures, builds and downloads.
+/*
+!/.gitignore
+!/README.md
+!/.gitattributes
+!/hd_tool/
+/hd_tool/*
+!/hd_tool/src/
+!/hd_tool/data/
+!/hd_tool/build.sh
+!/hd_tool/make_plan.py
+!/hd_tool/README.txt
+/hd_tool/src/*
+!/hd_tool/src/*.cs
+!/hd_tool/src/app.manifest
+/hd_tool/data/*
+!/hd_tool/data/plan.txt
+!/upscaler/
+/upscaler/*
+!/upscaler/*.py
+!/upscaler/texkit.c
+!/upscaler/build.bat
+!/upscaler/open_zones.txt
+!/upscaler/startup_files.txt

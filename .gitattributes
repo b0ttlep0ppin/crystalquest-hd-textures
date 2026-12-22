@@ -1,0 +1,4 @@
+# Keep these as they are on every system
+*.sh text eol=lf
+hd_tool/data/plan.txt text eol=lf
+*.bat text eol=crlf
